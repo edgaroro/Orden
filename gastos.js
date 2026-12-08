@@ -33,6 +33,8 @@ const gComp = $("g-comp");
 const btnGGuardar = $("btn-g-guardar");
 const btnGCancelar = $("btn-g-cancelar");
 const listaG = $("lista-gastos");
+const panelGasto = $("panel-gasto");
+const panelGastoTitulo = $("panel-gasto-titulo");
 const vacioG = $("vacio-gastos");
 const botonesAmbitoG = document.querySelectorAll("#g-ambitos button");
 
@@ -284,6 +286,7 @@ formG.addEventListener("submit", async e => {
     if ("compartida" in cambios) g.compartida = cambios.compartida;
     const id = editandoGastoId;
     terminarEdicionGasto();
+    panelGasto.open = false;
     renderTodo();
     await ejecutar(db.from("gastos").update(cambios).eq("id", id), "No se pudo guardar el cambio");
   } else {
@@ -317,6 +320,8 @@ function empezarEdicionGasto(id) {
   gComp.disabled = g.userId !== usuario.id;
   btnGGuardar.textContent = "Guardar cambios";
   btnGCancelar.hidden = false;
+  panelGastoTitulo.textContent = "✏️ Editar gasto";
+  panelGasto.open = true;
   formG.scrollIntoView({ behavior: "smooth", block: "center" });
   gDesc.focus();
 }
@@ -330,6 +335,7 @@ function terminarEdicionGasto() {
   gComp.checked = ambitoG === "compartidas";
   btnGGuardar.textContent = "Agregar gasto";
   btnGCancelar.hidden = true;
+  panelGastoTitulo.textContent = "➕ Agregar gasto";
 }
 
 async function borrarGasto(id) {
@@ -343,7 +349,7 @@ async function borrarGasto(id) {
   cargarTodo();
 }
 
-btnGCancelar.addEventListener("click", terminarEdicionGasto);
+btnGCancelar.addEventListener("click", () => { terminarEdicionGasto(); panelGasto.open = false; });
 
 botonesAmbitoG.forEach(b => b.addEventListener("click", () => {
   ambitoG = b.dataset.ambito;
@@ -523,3 +529,8 @@ $("btn-csv").addEventListener("click", () => {
 });
 
 fComp.checked = false;
+
+panelGasto.addEventListener("toggle", () => {
+  if (!panelGasto.open && editandoGastoId) terminarEdicionGasto();
+  if (panelGasto.open && !editandoGastoId) setTimeout(() => gDesc.focus(), 50);
+});

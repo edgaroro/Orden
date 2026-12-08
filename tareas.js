@@ -185,6 +185,40 @@ async function borrarTarea(id) {
   cargarTodo();
 }
 
+// ====== Panel para crear / editar ======
+const hojaT = $("hoja-tarea");
+const hojaTitulo = $("hoja-titulo");
+
+function abrirHojaTarea(titulo) {
+  hojaTitulo.textContent = titulo;
+  if (hojaT.hidden) {
+    hojaT.hidden = false;
+    document.body.classList.add("sin-scroll");
+    history.pushState({ hoja: true }, ""); // así el botón "atrás" del celu cierra el panel
+  }
+  setTimeout(() => inputTitulo.focus(), 50);
+}
+
+function cerrarHojaTarea(desdeAtras) {
+  if (hojaT.hidden) return;
+  hojaT.hidden = true;
+  document.body.classList.remove("sin-scroll");
+  terminarEdicionTarea();
+  if (!desdeAtras && history.state && history.state.hoja) history.back();
+}
+
+function nuevaTarea(fechaISO) {
+  terminarEdicionTarea();
+  if (fechaISO) inputFechaT.value = fechaISO;
+  abrirHojaTarea("Nueva tarea");
+}
+
+$("btn-nueva-tarea").addEventListener("click", () => nuevaTarea());
+$("hoja-cerrar").addEventListener("click", () => cerrarHojaTarea());
+hojaT.querySelector(".hoja-fondo").addEventListener("click", () => cerrarHojaTarea());
+window.addEventListener("popstate", () => { if (!hojaT.hidden) cerrarHojaTarea(true); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !hojaT.hidden) cerrarHojaTarea(); });
+
 function empezarEdicionTarea(id) {
   const t = tareas.find(x => x.id === id);
   if (!t) return;
@@ -199,9 +233,8 @@ function empezarEdicionTarea(id) {
   // Solo quien creó la tarea puede cambiarla entre personal y compartida
   chkCompartidaT.disabled = t.userId !== usuario.id;
   btnGuardarT.textContent = "Guardar cambios";
-  btnCancelarT.hidden = false;
   cambiarVista("tareas");
-  inputTitulo.focus();
+  abrirHojaTarea("Editar tarea");
 }
 
 function terminarEdicionTarea() {
@@ -211,7 +244,6 @@ function terminarEdicionTarea() {
   chkCompartidaT.disabled = false;
   chkCompartidaT.checked = ambitoT === "compartidas";
   btnGuardarT.textContent = "Agregar";
-  btnCancelarT.hidden = true;
 }
 
 formT.addEventListener("submit", async e => {
@@ -243,7 +275,7 @@ formT.addEventListener("submit", async e => {
     });
     if ("compartida" in cambios) t.compartida = cambios.compartida;
     const id = editandoTareaId;
-    terminarEdicionTarea();
+    cerrarHojaTarea();
     renderTodo();
     const ok = await ejecutar(db.from("tareas").update(cambios).eq("id", id), "No se pudo guardar el cambio");
     if (ok) actualizarEnGoogle(t);
@@ -265,7 +297,7 @@ formT.addEventListener("submit", async e => {
     };
     tareas.push(t);
     ambitoT = t.compartida ? "compartidas" : "mias"; // mostrarla donde corresponde
-    terminarEdicionTarea();
+    cerrarHojaTarea();
     renderTodo();
     await ejecutar(db.from("tareas").insert(aFilaTarea(t)), "No se pudo guardar la tarea");
   }
@@ -273,7 +305,7 @@ formT.addEventListener("submit", async e => {
   cargarTodo();
 });
 
-btnCancelarT.addEventListener("click", terminarEdicionTarea);
+btnCancelarT.addEventListener("click", () => cerrarHojaTarea());
 
 botonesFiltroT.forEach(b =>
   b.addEventListener("click", () => { filtroT = b.dataset.filtro; renderTareas(); }));

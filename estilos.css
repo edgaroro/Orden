@@ -61,7 +61,7 @@ header p { margin: .3rem 0 0; opacity: .92; font-size: .95rem; }
 main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 1rem 1rem 5.5rem;
+  padding: 1rem 1rem 9rem;
 }
 
 /* ===================== Controles ===================== */
@@ -102,7 +102,6 @@ button:disabled { opacity: .6; cursor: default; }
 button.secundario { background: var(--secundario); }
 
 .pestanas { display: flex; gap: .4rem; margin: 0 0 .8rem; }
-form + .pestanas { margin-top: 1rem; }
 .pestanas button {
   flex: 1;
   background: var(--tarjeta);
@@ -243,7 +242,7 @@ li.hecha .titulo { text-decoration: line-through; color: var(--gris); }
 #toast {
   position: fixed;
   left: 50%;
-  bottom: 5.2rem;
+  bottom: 9.5rem;
   transform: translateX(-50%);
   max-width: calc(100% - 2rem);
   background: #111827;
@@ -417,3 +416,69 @@ a.cal-item.google:hover { text-decoration: underline; }
 }
 .tema.activo { box-shadow: 0 0 0 3px var(--texto); }
 #sec-ajustes .pestanas { margin-bottom: 0; }
+
+/* ===================== Botón flotante y panel de tarea ===================== */
+.fab {
+  position: fixed;
+  right: max(1rem, calc(50% - 320px + 1rem));
+  bottom: calc(4.9rem + env(safe-area-inset-bottom));
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 2rem;
+  line-height: 1;
+  box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  z-index: 15;
+}
+.fab:active { transform: scale(.94); }
+
+body.sin-scroll { overflow: hidden; }
+
+.hoja {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.hoja-fondo { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+.hoja-panel {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--tarjeta);
+  border-radius: 18px 18px 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  animation: subir .2s ease-out;
+}
+@keyframes subir { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (min-width: 700px) {
+  .hoja { align-items: center; }
+  .hoja-panel { border-radius: 18px; }
+}
+.hoja-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .8rem;
+}
+.hoja-cab strong { font-size: 1.15rem; }
+.hoja form { background: none; border: none; padding: 0; margin: 0; }
+
+.campo {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-size: .8rem;
+  color: var(--gris);
+}
+.campo input, .campo select { width: 100%; font-size: 1rem; flex: none; }
+
+/* Panel "Agregar gasto": encima de la lista */
+#panel-gasto { margin: 0 0 .8rem; }
+#panel-gasto summary { color: var(--acento); }

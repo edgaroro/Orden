@@ -145,10 +145,7 @@ function construirDia(iso, ids) {
 }
 
 function agregarTareaEn(iso) {
-  cambiarVista("tareas");
-  inputFechaT.value = iso;
-  inputTitulo.focus();
-  toast("Escribe el título y guarda la tarea para el " + formatearFecha(iso));
+  nuevaTarea(iso);
 }
 
 // ====== Navegación ======

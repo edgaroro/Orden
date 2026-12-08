@@ -49,33 +49,6 @@
           <button data-ambito="compartidas">Compartidas</button>
         </nav>
 
-        <form id="form-tarea" autocomplete="off">
-          <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
-          <textarea id="notas" rows="2" maxlength="2000" placeholder="Detalles o notas (opcional)"></textarea>
-          <div class="fila">
-            <input type="date" id="fecha" aria-label="Fecha límite">
-            <input type="time" id="hora" aria-label="Hora del aviso">
-          </div>
-          <div class="fila">
-            <select id="prioridad" aria-label="Prioridad">
-              <option value="baja">Prioridad baja</option>
-              <option value="media" selected>Prioridad media</option>
-              <option value="alta">Prioridad alta</option>
-            </select>
-            <select id="repetir" aria-label="Repetición">
-              <option value="">No se repite</option>
-              <option value="diaria">Todos los días</option>
-              <option value="semanal">Todas las semanas</option>
-              <option value="mensual">Todos los meses</option>
-            </select>
-          </div>
-          <label class="casilla"><input type="checkbox" id="compartida"> Compartida (la ven los dos)</label>
-          <div class="fila">
-            <button type="submit" id="btn-guardar">Agregar</button>
-            <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
-          </div>
-        </form>
-
         <nav class="pestanas" id="t-filtros">
           <button data-filtro="pendientes" class="activo">Pendientes</button>
           <button data-filtro="todas">Todas</button>
@@ -83,7 +56,9 @@
         </nav>
 
         <ul id="lista"></ul>
-        <p id="vacio" class="vacio" hidden>No hay tareas por aquí. ¡Agrega la primera!</p>
+        <p id="vacio" class="vacio" hidden>No hay tareas por aquí. Toca ＋ para agregar una.</p>
+
+        <button type="button" id="btn-nueva-tarea" class="fab" aria-label="Nueva tarea" title="Nueva tarea">＋</button>
       </section>
 
       <!-- ---------- GASTOS ---------- -->
@@ -115,6 +90,8 @@
           <div id="g-historial" class="historial"></div>
         </div>
 
+        <details class="panel" id="panel-gasto">
+        <summary id="panel-gasto-titulo">➕ Agregar gasto</summary>
         <form id="form-gasto" autocomplete="off">
           <input type="text" id="g-desc" placeholder="Nuevo gasto (ej.: supermercado)" required maxlength="120">
           <div class="fila">
@@ -128,6 +105,7 @@
             <button type="button" id="btn-g-cancelar" class="secundario" hidden>Cancelar</button>
           </div>
         </form>
+        </details>
 
         <ul id="lista-gastos"></ul>
         <p id="vacio-gastos" class="vacio" hidden>No hay gastos en este mes.</p>
@@ -240,6 +218,47 @@
     <button data-vista="calendario"><span>📅</span>Calendario</button>
     <button data-vista="ajustes"><span>⚙️</span>Ajustes</button>
   </nav>
+  <!-- Panel para crear o editar una tarea -->
+  <div id="hoja-tarea" class="hoja" hidden>
+    <div class="hoja-fondo"></div>
+    <div class="hoja-panel" role="dialog" aria-modal="true" aria-labelledby="hoja-titulo">
+      <div class="hoja-cab">
+        <strong id="hoja-titulo">Nueva tarea</strong>
+        <button type="button" id="hoja-cerrar" class="icono" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="form-tarea" autocomplete="off">
+        <input type="text" id="titulo" placeholder="¿Qué hay que hacer?" required maxlength="120">
+        <textarea id="notas" rows="3" maxlength="2000" placeholder="Detalles o notas (opcional)"></textarea>
+        <div class="fila">
+          <label class="campo">Fecha<input type="date" id="fecha"></label>
+          <label class="campo">Hora del aviso<input type="time" id="hora"></label>
+        </div>
+        <div class="fila">
+          <label class="campo">Prioridad
+            <select id="prioridad">
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </label>
+          <label class="campo">Repetir
+            <select id="repetir">
+              <option value="">No se repite</option>
+              <option value="diaria">Todos los días</option>
+              <option value="semanal">Todas las semanas</option>
+              <option value="mensual">Todos los meses</option>
+            </select>
+          </label>
+        </div>
+        <label class="casilla"><input type="checkbox" id="compartida"> Compartida (la ven los dos)</label>
+        <div class="fila">
+          <button type="button" id="btn-cancelar" class="secundario">Cancelar</button>
+          <button type="submit" id="btn-guardar">Agregar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" role="status" hidden></div>
 
   <script src="supabase.js"></script>
