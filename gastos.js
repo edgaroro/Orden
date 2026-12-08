@@ -187,7 +187,7 @@ function renderGastos() {
     cont.append(el("div", "titulo", g.descripcion));
     const partes = [formatearFecha(g.fecha), nombreCategoria(g.categoria)];
     if (g.id.startsWith("fijo-")) partes.push("🔁 fijo");
-    if (g.compartida) partes.push(g.userId === usuario.id ? "Lo cargaste vos" : "Lo cargó la otra persona");
+    if (g.compartida) partes.push(g.userId === usuario.id ? "Lo cargaste tú" : `Lo cargó ${nombreDe(g.userId)}`);
     cont.append(el("div", "meta", partes.join(" · ")));
     const importe = el("div", "importe", monto(g.monto));
     const acciones = el("div", "acciones");
@@ -498,7 +498,7 @@ function celdaCSV(v) {
 $("btn-csv").addEventListener("click", () => {
   const lista = gastos.filter(g => enAmbito(g, ambitoG)).sort((x, y) => x.fecha.localeCompare(y.fecha));
   if (!lista.length) { alert("Todavía no hay gastos para exportar."); return; }
-  const filas = [["Fecha", "Descripción", "Categoría", "Monto", "Tipo", "Fijo"].map(celdaCSV).join(";")];
+  const filas = [["Fecha", "Descripción", "Categoría", "Monto", "Tipo", "Fijo", "Cargado por"].map(celdaCSV).join(";")];
   lista.forEach(g => {
     filas.push([
       celdaCSV(formatearFecha(g.fecha)),
@@ -506,7 +506,8 @@ $("btn-csv").addEventListener("click", () => {
       celdaCSV(nombreCategoria(g.categoria).replace(/^\S+\s/, "")),
       g.monto.toFixed(2).replace(".", ","),
       celdaCSV(g.compartida ? "Compartido" : "Personal"),
-      celdaCSV(g.id.startsWith("fijo-") ? "Sí" : "No")
+      celdaCSV(g.id.startsWith("fijo-") ? "Sí" : "No"),
+      celdaCSV(nombreDe(g.userId))
     ].join(";"));
   });
   // El "﻿" del principio hace que Excel muestre bien las tildes

@@ -9,7 +9,7 @@ const archivoImportar = $("archivo-importar");
 btnExportar.addEventListener("click", () => {
   const datos = {
     app: "orden",
-    version: 3,
+    version: 4,
     exportado: new Date().toISOString(),
     tareas: tareas.map(t => ({ ...aFilaTarea(t), fecha: t.fecha || "", hora: t.hora || "" })),
     gastos: gastos.map(aFilaGasto),
@@ -39,6 +39,7 @@ function normalizarTareas(lista) {
     .map(t => ({
       id: t.id,
       titulo: t.titulo.slice(0, 120),
+      notas: typeof t.notas === "string" ? t.notas.slice(0, 2000) : "",
       fecha: esFecha(t.fecha) ? t.fecha : null,
       hora: esFecha(t.fecha) && /^\d{2}:\d{2}/.test(t.hora || "") ? t.hora.slice(0, 5) : null,
       prioridad: ["alta", "media", "baja"].includes(t.prioridad) ? t.prioridad : "media",
@@ -118,7 +119,7 @@ archivoImportar.addEventListener("change", async () => {
       alert("Listo, los datos se importaron.");
     }
   } catch (e) {
-    alert("No se pudo leer el archivo. Asegurate de elegir un respaldo de Orden (.json).");
+    alert("No se pudo leer el archivo. Asegúrate de elegir un respaldo de Orden (.json).");
   }
 });
 
@@ -132,7 +133,7 @@ async function migrarLocales() {
   const filas = normalizarTareas(locales);
   if (!filas.length) { localStorage.removeItem(CLAVE_LOCAL_VIEJA); return; }
 
-  if (!confirm(`Encontré ${filas.length} tarea(s) guardadas solo en este dispositivo. ¿Querés subirlas a tu cuenta como tareas personales?`)) return;
+  if (!confirm(`Encontré ${filas.length} tarea(s) guardadas solo en este dispositivo. ¿Quieres subirlas a tu cuenta como tareas personales?`)) return;
 
   const ok = await ejecutar(db.from("tareas").upsert(filas), "No se pudieron subir las tareas");
   if (ok) {

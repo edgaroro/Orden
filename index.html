@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-modo="auto">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,13 +8,22 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script>
+    // Aplicar el tema guardado antes de dibujar la página (evita un parpadeo de color)
+    try {
+      var t = JSON.parse(localStorage.getItem("orden.tema"));
+      if (t) {
+        if (t.color) document.documentElement.style.setProperty("--acento", t.color);
+        if (t.modo) document.documentElement.dataset.modo = t.modo;
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <header>
     <h1>Orden</h1>
     <p id="resumen"></p>
-    <button type="button" id="btn-salir" hidden>Salir</button>
   </header>
 
   <main>
@@ -42,6 +51,7 @@
 
         <form id="form-tarea" autocomplete="off">
           <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
+          <textarea id="notas" rows="2" maxlength="2000" placeholder="Detalles o notas (opcional)"></textarea>
           <div class="fila">
             <input type="date" id="fecha" aria-label="Fecha límite">
             <input type="time" id="hora" aria-label="Hora del aviso">
@@ -73,20 +83,7 @@
         </nav>
 
         <ul id="lista"></ul>
-        <p id="vacio" class="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
-
-        <section id="ajustes">
-          <h2>Avisos</h2>
-          <p id="avisos-estado" class="nota"></p>
-          <button type="button" id="btn-avisos" class="secundario ancho" hidden>🔔 Activar avisos</button>
-
-          <h2>Copia de seguridad</h2>
-          <div class="fila">
-            <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
-            <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
-          </div>
-          <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
-        </section>
+        <p id="vacio" class="vacio" hidden>No hay tareas por aquí. ¡Agrega la primera!</p>
       </section>
 
       <!-- ---------- GASTOS ---------- -->
@@ -119,7 +116,7 @@
         </div>
 
         <form id="form-gasto" autocomplete="off">
-          <input type="text" id="g-desc" placeholder="Nuevo gasto (ej: supermercado)" required maxlength="120">
+          <input type="text" id="g-desc" placeholder="Nuevo gasto (ej.: supermercado)" required maxlength="120">
           <div class="fila">
             <input type="number" id="g-monto" placeholder="Monto" min="0.01" step="0.01" inputmode="decimal" required>
             <input type="date" id="g-fecha" required aria-label="Fecha del gasto">
@@ -137,9 +134,9 @@
 
         <details class="panel" id="panel-fijos">
           <summary>🔁 Gastos fijos mensuales</summary>
-          <p class="nota">Se cargan solos cada mes, en el día que elijas (alquiler, expensas, internet...).</p>
+          <p class="nota">Se cargan solos cada mes, el día que elijas (alquiler, expensas, internet...).</p>
           <form id="form-fijo" autocomplete="off">
-            <input type="text" id="f-desc" placeholder="Gasto fijo (ej: alquiler)" required maxlength="120">
+            <input type="text" id="f-desc" placeholder="Gasto fijo (ej.: alquiler)" required maxlength="120">
             <div class="fila">
               <input type="number" id="f-monto" placeholder="Monto" min="0.01" step="0.01" inputmode="decimal" required>
               <input type="number" id="f-dia" placeholder="Día del mes" min="1" max="31" step="1" inputmode="numeric" required>
@@ -156,7 +153,7 @@
 
         <details class="panel" id="panel-presu">
           <summary>🎯 Presupuesto por categoría</summary>
-          <p class="nota">Poné un tope mensual por categoría. Te aviso cuando te acercás o te pasás. Los de "Mis gastos" y los de "Compartidos" son independientes.</p>
+          <p class="nota">Pon un tope mensual por categoría y te aviso cuando te acerques o te pases. Los de "Mis gastos" y los de "Compartidos" son independientes.</p>
           <div id="lista-presupuestos"></div>
           <button type="button" id="btn-presu-guardar" class="ancho">Guardar presupuestos</button>
         </details>
@@ -176,8 +173,63 @@
           <button data-modo="semana">Semana</button>
           <button type="button" id="cal-hoy">Hoy</button>
         </nav>
+        <div id="cal-google" class="cal-google" hidden></div>
         <div id="cal-grid"></div>
         <div id="cal-detalle"></div>
+      </section>
+
+      <!-- ---------- AJUSTES ---------- -->
+      <section id="sec-ajustes" class="seccion" hidden>
+        <div class="tarjeta">
+          <h3>👤 Tu perfil</h3>
+          <p class="nota">Tu nombre aparece arriba y en lo que compartes.</p>
+          <form id="form-perfil" class="sin-borde" autocomplete="off">
+            <div class="fila">
+              <input type="text" id="perfil-nombre" placeholder="Tu nombre" maxlength="40" required>
+              <button type="submit">Guardar</button>
+            </div>
+          </form>
+          <p class="nota" id="perfil-email"></p>
+        </div>
+
+        <div class="tarjeta">
+          <h3>🎨 Apariencia</h3>
+          <p class="nota">Color principal</p>
+          <div id="temas" class="temas"></div>
+          <p class="nota">Modo</p>
+          <nav class="pestanas" id="modos">
+            <button data-modo="auto">🌓 Auto</button>
+            <button data-modo="claro">☀️ Claro</button>
+            <button data-modo="oscuro">🌙 Oscuro</button>
+          </nav>
+        </div>
+
+        <div class="tarjeta">
+          <h3>🗓️ Google Calendar</h3>
+          <p class="nota" id="google-estado"></p>
+          <div class="fila">
+            <button type="button" id="btn-google" hidden>Conectar con Google</button>
+            <button type="button" id="btn-google-salir" class="secundario" hidden>Desconectar</button>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h3>🔔 Avisos</h3>
+          <p id="avisos-estado" class="nota"></p>
+          <button type="button" id="btn-avisos" class="secundario ancho" hidden>Activar avisos</button>
+        </div>
+
+        <div class="tarjeta">
+          <h3>💾 Copia de seguridad</h3>
+          <p class="nota">Descarga todos tus datos en un archivo, o vuelve a cargarlos desde uno.</p>
+          <div class="fila">
+            <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
+            <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
+          </div>
+          <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+        </div>
+
+        <button type="button" id="btn-salir" class="secundario ancho">Cerrar sesión</button>
       </section>
     </section>
   </main>
@@ -186,6 +238,7 @@
     <button data-vista="tareas" class="activo"><span>📋</span>Tareas</button>
     <button data-vista="gastos"><span>💰</span>Gastos</button>
     <button data-vista="calendario"><span>📅</span>Calendario</button>
+    <button data-vista="ajustes"><span>⚙️</span>Ajustes</button>
   </nav>
   <div id="toast" role="status" hidden></div>
 
@@ -195,6 +248,8 @@
   <script src="tareas.js"></script>
   <script src="gastos.js"></script>
   <script src="calendario.js"></script>
+  <script src="google.js"></script>
+  <script src="ajustes.js"></script>
   <script src="respaldo.js"></script>
   <script src="inicio.js"></script>
 </body>

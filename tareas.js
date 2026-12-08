@@ -1,13 +1,15 @@
 // =====================================================================
-// Tareas: personales y compartidas, con hora, repetición y avisos
+// Tareas: personales y compartidas, con notas, hora, repetición y avisos
 // =====================================================================
 
 let ambitoT = "mias";          // "mias" | "compartidas"
 let filtroT = "pendientes";    // "pendientes" | "todas" | "hechas"
 let editandoTareaId = null;
+const tareasAbiertas = new Set(); // tareas con las notas desplegadas
 
 const formT = $("form-tarea");
 const inputTitulo = $("titulo");
+const inputNotas = $("notas");
 const inputFechaT = $("fecha");
 const inputHoraT = $("hora");
 const selPrioridad = $("prioridad");
@@ -29,12 +31,15 @@ function deFilaTarea(r) {
     id: r.id,
     userId: r.user_id,
     titulo: r.titulo,
+    notas: r.notas || "",
     fecha: r.fecha || "",
     hora: (r.hora || "").slice(0, 5),
     prioridad: r.prioridad,
     hecha: r.hecha,
     compartida: r.compartida,
     repetir: r.repetir || "",
+    googleId: r.google_id || "",
+    googleDe: r.google_de || "",
     creada: r.creada
   };
 }
@@ -43,6 +48,7 @@ function aFilaTarea(t) {
   return {
     id: t.id,
     titulo: t.titulo,
+    notas: t.notas || "",
     fecha: t.fecha || null,
     hora: t.hora || null,
     prioridad: t.prioridad,
@@ -94,25 +100,37 @@ function renderTareas() {
     const li = el("li", t.prioridad + (t.hecha ? " hecha" : ""));
     const vencida = t.fecha && !t.hecha && t.fecha < hoy;
     if (vencida) li.classList.add("vencida");
+    if (tareasAbiertas.has(t.id)) li.classList.add("abierta");
 
     const check = el("input");
     check.type = "checkbox";
     check.checked = t.hecha;
+    check.setAttribute("aria-label", "Marcar como hecha");
     check.addEventListener("change", () => alternar(t.id));
 
     const cont = el("div", "contenido");
     cont.append(el("div", "titulo", t.titulo)); // textContent: nunca se interpreta como HTML
+    if (t.notas) {
+      cont.classList.add("con-notas");
+      cont.append(el("div", "notas", t.notas));
+      cont.title = "Toca para ver u ocultar los detalles";
+      cont.addEventListener("click", () => {
+        if (tareasAbiertas.has(t.id)) tareasAbiertas.delete(t.id); else tareasAbiertas.add(t.id);
+        li.classList.toggle("abierta");
+      });
+    }
     const partes = [`Prioridad ${t.prioridad}`];
     if (t.fecha) partes.push((vencida ? "Vencida: " : "Para el ") + formatearFecha(t.fecha) + (t.hora ? ` a las ${t.hora}` : ""));
     if (t.repetir) partes.push("🔁 " + TEXTO_REPETIR[t.repetir]);
-    if (t.compartida) partes.push(t.userId === usuario.id ? "La creaste vos" : "La creó la otra persona");
+    if (t.compartida) partes.push(t.userId === usuario.id ? "La creaste tú" : `La creó ${nombreDe(t.userId)}`);
     cont.append(el("div", "meta", partes.join(" · ")));
 
     const acciones = el("div", "acciones");
     if (t.fecha && !t.hecha) {
-      const bCal = el("button", "", "📅");
-      bCal.title = "Agregar a Google Calendar";
-      bCal.addEventListener("click", () => window.open(urlGoogleCalendar(t), "_blank", "noopener"));
+      const enGoogle = t.googleId && t.googleDe === usuario.id;
+      const bCal = el("button", enGoogle ? "en-google" : "", "📅");
+      bCal.title = enGoogle ? "Ya está en tu Google Calendar (toca para actualizarla)" : "Enviar a Google Calendar";
+      bCal.addEventListener("click", () => enviarAGoogle(t));
       acciones.append(bCal);
     }
     const bEditar = el("button", "", "✏️");
@@ -159,6 +177,7 @@ async function borrarTarea(id) {
   const t = tareas.find(x => x.id === id);
   if (!t) return;
   if (!confirm(`¿Borrar la tarea "${t.titulo}"?`)) return;
+  await borrarDeGoogle(t);
   tareas = tareas.filter(x => x.id !== id);
   if (editandoTareaId === id) terminarEdicionTarea();
   renderTodo();
@@ -171,6 +190,7 @@ function empezarEdicionTarea(id) {
   if (!t) return;
   editandoTareaId = id;
   inputTitulo.value = t.titulo;
+  inputNotas.value = t.notas || "";
   inputFechaT.value = t.fecha || "";
   inputHoraT.value = t.hora || "";
   selPrioridad.value = t.prioridad;
@@ -197,9 +217,10 @@ function terminarEdicionTarea() {
 formT.addEventListener("submit", async e => {
   e.preventDefault();
   const titulo = inputTitulo.value.trim();
+  const notas = inputNotas.value.trim();
   if (!titulo) return;
   if ((inputHoraT.value || selRepetir.value) && !inputFechaT.value) {
-    alert("Para usar hora o repetición, elegí también una fecha.");
+    alert("Para usar hora o repetición, elige también una fecha.");
     return;
   }
   btnGuardarT.disabled = true;
@@ -208,6 +229,7 @@ formT.addEventListener("submit", async e => {
     const t = tareas.find(x => x.id === editandoTareaId);
     const cambios = {
       titulo,
+      notas,
       fecha: inputFechaT.value || null,
       hora: inputHoraT.value || null,
       prioridad: selPrioridad.value,
@@ -216,25 +238,29 @@ formT.addEventListener("submit", async e => {
     };
     if (t.userId === usuario.id) cambios.compartida = chkCompartidaT.checked;
     Object.assign(t, {
-      titulo, fecha: cambios.fecha || "", hora: cambios.hora || "",
+      titulo, notas, fecha: cambios.fecha || "", hora: cambios.hora || "",
       prioridad: cambios.prioridad, repetir: cambios.repetir
     });
     if ("compartida" in cambios) t.compartida = cambios.compartida;
     const id = editandoTareaId;
     terminarEdicionTarea();
     renderTodo();
-    await ejecutar(db.from("tareas").update(cambios).eq("id", id), "No se pudo guardar el cambio");
+    const ok = await ejecutar(db.from("tareas").update(cambios).eq("id", id), "No se pudo guardar el cambio");
+    if (ok) actualizarEnGoogle(t);
   } else {
     const t = {
       id: nuevoId(),
       userId: usuario.id,
       titulo,
+      notas,
       fecha: inputFechaT.value,
       hora: inputHoraT.value,
       prioridad: selPrioridad.value,
       hecha: false,
       compartida: chkCompartidaT.checked,
       repetir: selRepetir.value,
+      googleId: "",
+      googleDe: "",
       creada: new Date().toISOString()
     };
     tareas.push(t);
@@ -259,7 +285,7 @@ botonesAmbitoT.forEach(b =>
     renderTareas();
   }));
 
-// ====== Google Calendar ======
+// ====== Enlace a Google Calendar (cuando la conexión directa no está configurada) ======
 function urlGoogleCalendar(t) {
   const f = t.fecha.replaceAll("-", "");
   let fechas;
@@ -273,7 +299,8 @@ function urlGoogleCalendar(t) {
     sig.setDate(sig.getDate() + 1);
     fechas = `${f}/${aISO(sig).replaceAll("-", "")}`; // evento de todo el día
   }
-  const p = new URLSearchParams({ action: "TEMPLATE", text: t.titulo, dates: fechas, details: "Creado desde Orden" });
+  const detalles = (t.notas ? t.notas + "\n\n" : "") + "Creado desde Orden";
+  const p = new URLSearchParams({ action: "TEMPLATE", text: t.titulo, dates: fechas, details: detalles });
   const regla = { diaria: "DAILY", semanal: "WEEKLY", mensual: "MONTHLY" }[t.repetir];
   if (regla) p.set("recur", "RRULE:FREQ=" + regla);
   return "https://calendar.google.com/calendar/render?" + p.toString();
@@ -281,7 +308,7 @@ function urlGoogleCalendar(t) {
 
 // ====== Avisos (notificaciones) ======
 // Funcionan mientras la app está abierta o en segundo plano.
-// Para recibir avisos con la app cerrada, usá el botón 📅 (Google Calendar).
+// Con la app cerrada, el aviso lo da Google Calendar (botón 📅 de cada tarea).
 const CLAVE_AVISADOS = "orden.avisados";
 const btnAvisos = $("btn-avisos");
 const textoAvisos = $("avisos-estado");
@@ -291,13 +318,13 @@ function actualizarAvisosUI() {
     textoAvisos.textContent = "Este navegador no permite notificaciones.";
     btnAvisos.hidden = true;
   } else if (Notification.permission === "granted") {
-    textoAvisos.textContent = "Avisos activados: te aviso de las tareas con fecha y hora mientras la app esté abierta o en segundo plano. Con la app cerrada usá el botón 📅 de cada tarea para que Google Calendar te avise.";
+    textoAvisos.textContent = "Avisos activados: te aviso de las tareas con fecha y hora mientras la app esté abierta o en segundo plano. Con la app cerrada, envía la tarea a Google Calendar con el botón 📅 y te avisará él.";
     btnAvisos.hidden = true;
   } else if (Notification.permission === "denied") {
-    textoAvisos.textContent = "Los avisos están bloqueados. Para activarlos, habilitá las notificaciones de este sitio en los ajustes del navegador.";
+    textoAvisos.textContent = "Los avisos están bloqueados. Para activarlos, habilita las notificaciones de este sitio en los ajustes del navegador.";
     btnAvisos.hidden = true;
   } else {
-    textoAvisos.textContent = "Activá los avisos para que te recuerde las tareas que tienen fecha y hora.";
+    textoAvisos.textContent = "Activa los avisos para que te recuerde las tareas que tienen fecha y hora.";
     btnAvisos.hidden = false;
   }
 }
@@ -331,7 +358,8 @@ function revisarAvisos() {
     const clave = `${t.id}|${t.fecha}|${t.hora}`;
     // Avisar si ya llegó la hora (y no pasaron más de 12 horas)
     if (cuando <= ahora && ahora - cuando < 12 * 3600 * 1000 && !avisados.includes(clave)) {
-      notificar("⏰ " + t.titulo, `Para hoy a las ${t.hora}${t.compartida ? " · compartida" : ""}`, clave);
+      const extra = t.notas ? " · " + t.notas.slice(0, 80) : "";
+      notificar("⏰ " + t.titulo, `Hoy a las ${t.hora}${t.compartida ? " · compartida" : ""}${extra}`, clave);
       avisados.push(clave);
       cambio = true;
     }

@@ -1,7 +1,7 @@
 // Service worker: guarda los archivos de la app para que abra aunque no haya internet.
 // Estrategia: primero intenta bajar la versión nueva; si no hay conexión, usa la guardada.
-// Cada vez que cambies archivos de la app, subí el número de VERSION.
-const VERSION = "orden-v5";
+// Cada vez que cambies archivos de la app, sube el número de VERSION.
+const VERSION = "orden-v6";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -12,6 +12,8 @@ const ARCHIVOS = [
   "tareas.js",
   "gastos.js",
   "calendario.js",
+  "google.js",
+  "ajustes.js",
   "respaldo.js",
   "inicio.js",
   "manifest.json",
@@ -36,7 +38,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
-  // Los pedidos a Supabase (otro dominio) pasan directo, sin guardarse
+  // Los pedidos a otros sitios (Supabase, Google) pasan directo, sin guardarse
   if (new URL(req.url).origin !== self.location.origin) return;
 
   e.respondWith(
