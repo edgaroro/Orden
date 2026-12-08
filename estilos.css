@@ -482,3 +482,18 @@ body.sin-scroll { overflow: hidden; }
 /* Panel "Agregar gasto": encima de la lista */
 #panel-gasto { margin: 0 0 .8rem; }
 #panel-gasto summary { color: var(--acento); }
+
+/* Botón "Hoy" del calendario: distinto de las pestañas Mes / Semana */
+.pestanas button.boton-hoy {
+  flex: 0 0 auto;
+  background: transparent;
+  color: var(--acento);
+  border: 1px solid var(--acento);
+  font-weight: 600;
+}
+.destello { animation: destello 1.2s ease-out; }
+@keyframes destello {
+  0%   { box-shadow: 0 0 0 0 var(--acento); }
+  30%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--acento) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}

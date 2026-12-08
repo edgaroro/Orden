@@ -167,6 +167,18 @@ $("cal-hoy").addEventListener("click", () => {
   calRef = new Date();
   calSel = hoyISO();
   renderCalendario();
+  // Llevar la vista al día de hoy y resaltarlo un momento
+  const destino = calModo === "mes" ? $("cal-detalle").firstElementChild : document.querySelector("#cal-grid .es-hoy");
+  const celda = document.querySelector("#cal-grid .cal-celda.hoy");
+  if (destino) {
+    destino.scrollIntoView({ behavior: "smooth", block: "center" });
+    [destino, celda].forEach(x => {
+      if (!x) return;
+      x.classList.remove("destello");
+      void x.offsetWidth; // reinicia la animación
+      x.classList.add("destello");
+    });
+  }
 });
 botonesModo.forEach(b => b.addEventListener("click", () => {
   calModo = b.dataset.modo;
