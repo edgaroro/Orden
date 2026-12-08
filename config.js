@@ -6,4 +6,4 @@ const SUPABASE_KEY = "sb_publishable_gjsOiMAfE8dHKq7jOYBDvw_i3NbS4aB";
 
 // ID de cliente de Google (termina en .apps.googleusercontent.com).
 // Es público por diseño. Mientras esté vacío, la conexión con Google Calendar no se activa.
-const GOOGLE_CLIENT_ID = "";
+const GOOGLE_CLIENT_ID = "901080874939-pt9hnmlhf031d2i9ie2710j9gb9oaigk.apps.googleusercontent.com";
