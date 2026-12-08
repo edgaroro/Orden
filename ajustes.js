@@ -107,4 +107,5 @@ function renderAjustes() {
   actualizarAvisosUI();
 }
 
-marcarTemaUI();
+// Aplicar el tema guardado al abrir la app (incluye el color de la barra de la ventana)
+aplicarTema(temaActual.tema, temaActual.modo);

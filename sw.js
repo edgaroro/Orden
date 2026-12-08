@@ -1,7 +1,7 @@
 // Service worker: guarda los archivos de la app para que abra aunque no haya internet.
 // Estrategia: primero intenta bajar la versión nueva; si no hay conexión, usa la guardada.
 // Cada vez que cambies archivos de la app, sube el número de VERSION.
-const VERSION = "orden-v9";
+const VERSION = "orden-v10";
 const ARCHIVOS = [
   "./",
   "index.html",
