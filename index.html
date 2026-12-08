@@ -18,7 +18,7 @@
   </header>
 
   <main>
-    <!-- Pantalla de inicio de sesión -->
+    <!-- ================= Inicio de sesión ================= -->
     <section id="vista-login" hidden>
       <form id="form-login" autocomplete="on">
         <h2>Iniciar sesión</h2>
@@ -29,54 +29,173 @@
       </form>
     </section>
 
-    <!-- App principal -->
+    <!-- ================= App ================= -->
     <section id="vista-app" hidden>
       <p id="estado" hidden></p>
 
-      <nav class="pestanas" id="ambitos">
-        <button data-ambito="mias" class="activo">Mis tareas</button>
-        <button data-ambito="compartidas">Compartidas</button>
-      </nav>
+      <!-- ---------- TAREAS ---------- -->
+      <section id="sec-tareas" class="seccion">
+        <nav class="pestanas" id="t-ambitos">
+          <button data-ambito="mias" class="activo">Mis tareas</button>
+          <button data-ambito="compartidas">Compartidas</button>
+        </nav>
 
-      <form id="form-tarea" autocomplete="off">
-        <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
-        <div class="fila">
-          <input type="date" id="fecha" aria-label="Fecha límite">
-          <select id="prioridad" aria-label="Prioridad">
-            <option value="baja">Prioridad baja</option>
-            <option value="media" selected>Prioridad media</option>
-            <option value="alta">Prioridad alta</option>
-          </select>
+        <form id="form-tarea" autocomplete="off">
+          <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
+          <div class="fila">
+            <input type="date" id="fecha" aria-label="Fecha límite">
+            <input type="time" id="hora" aria-label="Hora del aviso">
+          </div>
+          <div class="fila">
+            <select id="prioridad" aria-label="Prioridad">
+              <option value="baja">Prioridad baja</option>
+              <option value="media" selected>Prioridad media</option>
+              <option value="alta">Prioridad alta</option>
+            </select>
+            <select id="repetir" aria-label="Repetición">
+              <option value="">No se repite</option>
+              <option value="diaria">Todos los días</option>
+              <option value="semanal">Todas las semanas</option>
+              <option value="mensual">Todos los meses</option>
+            </select>
+          </div>
+          <label class="casilla"><input type="checkbox" id="compartida"> Compartida (la ven los dos)</label>
+          <div class="fila">
+            <button type="submit" id="btn-guardar">Agregar</button>
+            <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+
+        <nav class="pestanas" id="t-filtros">
+          <button data-filtro="pendientes" class="activo">Pendientes</button>
+          <button data-filtro="todas">Todas</button>
+          <button data-filtro="hechas">Hechas</button>
+        </nav>
+
+        <ul id="lista"></ul>
+        <p id="vacio" class="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
+
+        <section id="ajustes">
+          <h2>Avisos</h2>
+          <p id="avisos-estado" class="nota"></p>
+          <button type="button" id="btn-avisos" class="secundario ancho" hidden>🔔 Activar avisos</button>
+
+          <h2>Copia de seguridad</h2>
+          <div class="fila">
+            <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
+            <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
+          </div>
+          <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+        </section>
+      </section>
+
+      <!-- ---------- GASTOS ---------- -->
+      <section id="sec-gastos" class="seccion" hidden>
+        <nav class="pestanas" id="g-ambitos">
+          <button data-ambito="mias" class="activo">Mis gastos</button>
+          <button data-ambito="compartidas">Compartidos</button>
+        </nav>
+
+        <div class="mes">
+          <button type="button" id="g-prev" class="icono" aria-label="Mes anterior">‹</button>
+          <strong id="g-mes-titulo"></strong>
+          <button type="button" id="g-sig" class="icono" aria-label="Mes siguiente">›</button>
         </div>
-        <label class="casilla"><input type="checkbox" id="compartida"> Compartida (la ven los dos)</label>
-        <div class="fila">
-          <button type="submit" id="btn-guardar">Agregar</button>
-          <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
+
+        <div class="tarjeta">
+          <div class="total-etiqueta">Total del mes</div>
+          <div class="total-monto" id="g-total"></div>
+          <div id="g-aviso" class="aviso" hidden></div>
         </div>
-      </form>
 
-      <nav class="pestanas" id="filtros">
-        <button data-filtro="pendientes" class="activo">Pendientes</button>
-        <button data-filtro="todas">Todas</button>
-        <button data-filtro="hechas">Hechas</button>
-      </nav>
-
-      <ul id="lista"></ul>
-      <p id="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
-
-      <section id="respaldo">
-        <h2>Copia de seguridad</h2>
-        <div class="fila">
-          <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
-          <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
+        <div class="tarjeta">
+          <h3>Por categoría</h3>
+          <div id="g-categorias"></div>
         </div>
-        <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+
+        <div class="tarjeta">
+          <h3>Últimos 6 meses</h3>
+          <div id="g-historial" class="historial"></div>
+        </div>
+
+        <form id="form-gasto" autocomplete="off">
+          <input type="text" id="g-desc" placeholder="Nuevo gasto (ej: supermercado)" required maxlength="120">
+          <div class="fila">
+            <input type="number" id="g-monto" placeholder="Monto" min="0.01" step="0.01" inputmode="decimal" required>
+            <input type="date" id="g-fecha" required aria-label="Fecha del gasto">
+          </div>
+          <div class="fila"><select id="g-cat" aria-label="Categoría"></select></div>
+          <label class="casilla"><input type="checkbox" id="g-comp"> Compartido (lo ven los dos)</label>
+          <div class="fila">
+            <button type="submit" id="btn-g-guardar">Agregar gasto</button>
+            <button type="button" id="btn-g-cancelar" class="secundario" hidden>Cancelar</button>
+          </div>
+        </form>
+
+        <ul id="lista-gastos"></ul>
+        <p id="vacio-gastos" class="vacio" hidden>No hay gastos en este mes.</p>
+
+        <details class="panel" id="panel-fijos">
+          <summary>🔁 Gastos fijos mensuales</summary>
+          <p class="nota">Se cargan solos cada mes, en el día que elijas (alquiler, expensas, internet...).</p>
+          <form id="form-fijo" autocomplete="off">
+            <input type="text" id="f-desc" placeholder="Gasto fijo (ej: alquiler)" required maxlength="120">
+            <div class="fila">
+              <input type="number" id="f-monto" placeholder="Monto" min="0.01" step="0.01" inputmode="decimal" required>
+              <input type="number" id="f-dia" placeholder="Día del mes" min="1" max="31" step="1" inputmode="numeric" required>
+            </div>
+            <div class="fila"><select id="f-cat" aria-label="Categoría"></select></div>
+            <label class="casilla"><input type="checkbox" id="f-comp"> Compartido</label>
+            <div class="fila">
+              <button type="submit" id="btn-f-guardar">Agregar gasto fijo</button>
+              <button type="button" id="btn-f-cancelar" class="secundario" hidden>Cancelar</button>
+            </div>
+          </form>
+          <ul id="lista-fijos"></ul>
+        </details>
+
+        <details class="panel" id="panel-presu">
+          <summary>🎯 Presupuesto por categoría</summary>
+          <p class="nota">Poné un tope mensual por categoría. Te aviso cuando te acercás o te pasás. Los de "Mis gastos" y los de "Compartidos" son independientes.</p>
+          <div id="lista-presupuestos"></div>
+          <button type="button" id="btn-presu-guardar" class="ancho">Guardar presupuestos</button>
+        </details>
+
+        <button type="button" id="btn-csv" class="secundario ancho">📊 Exportar gastos a Excel (CSV)</button>
+      </section>
+
+      <!-- ---------- CALENDARIO ---------- -->
+      <section id="sec-calendario" class="seccion" hidden>
+        <div class="mes">
+          <button type="button" id="cal-prev" class="icono" aria-label="Anterior">‹</button>
+          <strong id="cal-titulo"></strong>
+          <button type="button" id="cal-sig" class="icono" aria-label="Siguiente">›</button>
+        </div>
+        <nav class="pestanas" id="cal-modos">
+          <button data-modo="mes" class="activo">Mes</button>
+          <button data-modo="semana">Semana</button>
+          <button type="button" id="cal-hoy">Hoy</button>
+        </nav>
+        <div id="cal-grid"></div>
+        <div id="cal-detalle"></div>
       </section>
     </section>
   </main>
 
+  <nav id="barra" hidden>
+    <button data-vista="tareas" class="activo"><span>📋</span>Tareas</button>
+    <button data-vista="gastos"><span>💰</span>Gastos</button>
+    <button data-vista="calendario"><span>📅</span>Calendario</button>
+  </nav>
+  <div id="toast" role="status" hidden></div>
+
   <script src="supabase.js"></script>
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="nucleo.js"></script>
+  <script src="tareas.js"></script>
+  <script src="gastos.js"></script>
+  <script src="calendario.js"></script>
+  <script src="respaldo.js"></script>
+  <script src="inicio.js"></script>
 </body>
 </html>

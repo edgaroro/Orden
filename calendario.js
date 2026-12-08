@@ -1,0 +1,148 @@
+// =====================================================================
+// Calendario: vista de mes y de semana (tareas, vencimientos de gastos fijos y gastos)
+// =====================================================================
+
+let calModo = "mes";            // "mes" | "semana"
+let calRef = new Date();        // día de referencia (define el mes o la semana mostrada)
+let calSel = hoyISO();          // día seleccionado en la vista de mes
+
+const NOMBRES_DIA = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+const botonesModo = document.querySelectorAll("#cal-modos button[data-modo]");
+
+function lunesDe(fecha) {
+  const d = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+// Todo lo que ocurre un día
+function itemsDelDia(iso) {
+  const d = deISO(iso);
+  const ym = iso.slice(0, 7);
+  const t = tareas.filter(x => x.fecha === iso)
+    .sort((x, y) => (x.hora || "99:99").localeCompare(y.hora || "99:99"));
+  const g = gastos.filter(x => x.fecha === iso);
+  // Gastos fijos que vencen ese día y todavía no se cargaron como gasto
+  const f = gastosFijos.filter(x =>
+    x.activo &&
+    Math.min(x.dia, ultimoDiaMes(d.getFullYear(), d.getMonth())) === d.getDate() &&
+    ym >= aISO(new Date(x.creada)).slice(0, 7) &&
+    !gastos.some(y => y.id === `fijo-${x.id}-${ym}`));
+  return { t, g, f };
+}
+
+function renderCalendario() {
+  if (!usuario) return;
+  botonesModo.forEach(b => b.classList.toggle("activo", b.dataset.modo === calModo));
+  const grid = $("cal-grid");
+  const detalle = $("cal-detalle");
+  grid.innerHTML = "";
+  detalle.innerHTML = "";
+  grid.className = calModo === "mes" ? "cal-grid" : "cal-semana";
+
+  if (calModo === "mes") {
+    const a = calRef.getFullYear(), m = calRef.getMonth();
+    $("cal-titulo").textContent = capitalizar(new Date(a, m, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" }));
+
+    NOMBRES_DIA.forEach(n => grid.append(el("div", "cal-dia-nombre", n)));
+    const desfase = (new Date(a, m, 1).getDay() + 6) % 7;
+    const semanas = Math.ceil((desfase + ultimoDiaMes(a, m)) / 7);
+    const hoy = hoyISO();
+
+    for (let i = 0; i < semanas * 7; i++) {
+      const d = new Date(a, m, 1 - desfase + i);
+      const iso = aISO(d);
+      const { t, f, g } = itemsDelDia(iso);
+      const celda = el("button", "cal-celda");
+      celda.type = "button";
+      if (d.getMonth() !== m) celda.classList.add("otro-mes");
+      if (iso === hoy) celda.classList.add("hoy");
+      if (iso === calSel) celda.classList.add("sel");
+      celda.append(el("span", "num", String(d.getDate())));
+
+      const puntos = el("span", "puntos");
+      t.slice(0, 3).forEach(x => puntos.append(el("i", x.hecha ? "p-hecha" : "p-" + x.prioridad)));
+      if (t.length > 3) puntos.append(el("small", "", "+" + (t.length - 3)));
+      if (f.length || g.length) puntos.append(el("small", "", "💲"));
+      celda.append(puntos);
+
+      celda.addEventListener("click", () => { calSel = iso; renderCalendario(); });
+      grid.append(celda);
+    }
+    detalle.append(construirDia(calSel));
+  } else {
+    const lunes = lunesDe(calRef);
+    const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6);
+    const corto = d => d.toLocaleDateString("es-AR", { day: "numeric", month: "short" }).replace(".", "");
+    $("cal-titulo").textContent = `${corto(lunes)} – ${corto(domingo)} ${domingo.getFullYear()}`;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+      grid.append(construirDia(aISO(d)));
+    }
+  }
+}
+
+// Bloque con todo lo de un día
+function construirDia(iso) {
+  const caja = el("div", "cal-dia" + (iso === hoyISO() ? " es-hoy" : ""));
+  const cab = el("div", "cal-dia-cab");
+  const titulo = capitalizar(deISO(iso).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }));
+  cab.append(el("strong", "", titulo));
+  const bMas = el("button", "icono-mini", "＋ Tarea");
+  bMas.type = "button";
+  bMas.addEventListener("click", () => agregarTareaEn(iso));
+  cab.append(bMas);
+  caja.append(cab);
+
+  const { t, f, g } = itemsDelDia(iso);
+  if (!t.length && !f.length && !g.length) {
+    caja.append(el("p", "nota", "Nada para este día."));
+    return caja;
+  }
+
+  t.forEach(x => {
+    const fila = el("div", "cal-item" + (x.hecha ? " hecha" : ""));
+    const check = el("input");
+    check.type = "checkbox";
+    check.checked = x.hecha;
+    check.addEventListener("change", () => alternar(x.id));
+    const texto = el("span", "", (x.hora ? x.hora + " · " : "") + x.titulo + (x.repetir ? " 🔁" : "") + (x.compartida ? " 👥" : ""));
+    fila.append(check, texto);
+    caja.append(fila);
+  });
+  f.forEach(x => caja.append(el("div", "cal-item aviso-gasto", `💲 Vence: ${x.descripcion} · ${monto(x.monto)}${x.compartida ? " 👥" : ""}`)));
+  g.forEach(x => caja.append(el("div", "cal-item", `🧾 ${x.descripcion} · ${monto(x.monto)}${x.compartida ? " 👥" : ""}`)));
+  return caja;
+}
+
+function agregarTareaEn(iso) {
+  cambiarVista("tareas");
+  inputFechaT.value = iso;
+  inputTitulo.focus();
+  toast("Escribí el título y guardá la tarea para el " + formatearFecha(iso));
+}
+
+// ====== Navegación ======
+function moverCalendario(delta) {
+  if (calModo === "mes") {
+    calRef = new Date(calRef.getFullYear(), calRef.getMonth() + delta, 1);
+    const hoy = new Date();
+    const hoyEnEsteMes = hoy.getFullYear() === calRef.getFullYear() && hoy.getMonth() === calRef.getMonth();
+    calSel = hoyEnEsteMes ? hoyISO() : aISO(calRef);
+  } else {
+    calRef = new Date(calRef.getFullYear(), calRef.getMonth(), calRef.getDate() + delta * 7);
+  }
+  renderCalendario();
+}
+
+$("cal-prev").addEventListener("click", () => moverCalendario(-1));
+$("cal-sig").addEventListener("click", () => moverCalendario(1));
+$("cal-hoy").addEventListener("click", () => {
+  calRef = new Date();
+  calSel = hoyISO();
+  renderCalendario();
+});
+botonesModo.forEach(b => b.addEventListener("click", () => {
+  calModo = b.dataset.modo;
+  renderCalendario();
+}));

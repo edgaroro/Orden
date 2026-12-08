@@ -1,14 +1,19 @@
 // Service worker: guarda los archivos de la app para que abra aunque no haya internet.
 // Estrategia: primero intenta bajar la versión nueva; si no hay conexión, usa la guardada.
 // Cada vez que cambies archivos de la app, subí el número de VERSION.
-const VERSION = "orden-v4";
+const VERSION = "orden-v5";
 const ARCHIVOS = [
   "./",
   "index.html",
   "estilos.css",
-  "app.js",
   "config.js",
   "supabase.js",
+  "nucleo.js",
+  "tareas.js",
+  "gastos.js",
+  "calendario.js",
+  "respaldo.js",
+  "inicio.js",
   "manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png"
@@ -42,5 +47,16 @@ self.addEventListener("fetch", e => {
         return resp;
       })
       .catch(() => caches.match(req).then(r => r || caches.match("index.html")))
+  );
+});
+
+// Al tocar una notificación, abrir (o traer al frente) la app
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(lista => {
+      for (const c of lista) { if ("focus" in c) return c.focus(); }
+      return self.clients.openWindow("./");
+    })
   );
 });
