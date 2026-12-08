@@ -14,42 +14,69 @@
   <header>
     <h1>Orden</h1>
     <p id="resumen"></p>
+    <button type="button" id="btn-salir" hidden>Salir</button>
   </header>
 
   <main>
-    <form id="form-tarea" autocomplete="off">
-      <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
-      <div class="fila">
-        <input type="date" id="fecha" aria-label="Fecha límite">
-        <select id="prioridad" aria-label="Prioridad">
-          <option value="baja">Prioridad baja</option>
-          <option value="media" selected>Prioridad media</option>
-          <option value="alta">Prioridad alta</option>
-        </select>
-        <button type="submit" id="btn-guardar">Agregar</button>
-        <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
-      </div>
-    </form>
+    <!-- Pantalla de inicio de sesión -->
+    <section id="vista-login" hidden>
+      <form id="form-login" autocomplete="on">
+        <h2>Iniciar sesión</h2>
+        <input type="email" id="login-email" placeholder="Correo" required autocomplete="username">
+        <input type="password" id="login-clave" placeholder="Contraseña" required autocomplete="current-password">
+        <button type="submit" id="btn-entrar">Entrar</button>
+        <p id="login-error" role="alert" hidden></p>
+      </form>
+    </section>
 
-    <nav id="filtros">
-      <button data-filtro="pendientes" class="activo">Pendientes</button>
-      <button data-filtro="todas">Todas</button>
-      <button data-filtro="hechas">Hechas</button>
-    </nav>
+    <!-- App principal -->
+    <section id="vista-app" hidden>
+      <p id="estado" hidden></p>
 
-    <ul id="lista"></ul>
-    <p id="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
+      <nav class="pestanas" id="ambitos">
+        <button data-ambito="mias" class="activo">Mis tareas</button>
+        <button data-ambito="compartidas">Compartidas</button>
+      </nav>
 
-    <section id="respaldo">
-      <h2>Copia de seguridad</h2>
-      <div class="fila">
-        <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
-        <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
-      </div>
-      <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+      <form id="form-tarea" autocomplete="off">
+        <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
+        <div class="fila">
+          <input type="date" id="fecha" aria-label="Fecha límite">
+          <select id="prioridad" aria-label="Prioridad">
+            <option value="baja">Prioridad baja</option>
+            <option value="media" selected>Prioridad media</option>
+            <option value="alta">Prioridad alta</option>
+          </select>
+        </div>
+        <label class="casilla"><input type="checkbox" id="compartida"> Compartida (la ven los dos)</label>
+        <div class="fila">
+          <button type="submit" id="btn-guardar">Agregar</button>
+          <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
+        </div>
+      </form>
+
+      <nav class="pestanas" id="filtros">
+        <button data-filtro="pendientes" class="activo">Pendientes</button>
+        <button data-filtro="todas">Todas</button>
+        <button data-filtro="hechas">Hechas</button>
+      </nav>
+
+      <ul id="lista"></ul>
+      <p id="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
+
+      <section id="respaldo">
+        <h2>Copia de seguridad</h2>
+        <div class="fila">
+          <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
+          <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
+        </div>
+        <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+      </section>
     </section>
   </main>
 
+  <script src="supabase.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

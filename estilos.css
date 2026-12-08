@@ -76,19 +76,19 @@ button {
 }
 button.secundario { background: var(--gris); }
 
-#filtros {
+.pestanas {
   display: flex;
   gap: .4rem;
   margin: 1rem 0 .6rem;
 }
-#filtros button {
+.pestanas button {
   flex: 1;
   background: var(--tarjeta);
   color: var(--texto);
   border: 1px solid var(--borde);
   font-weight: 500;
 }
-#filtros button.activo {
+.pestanas button.activo {
   background: var(--azul);
   color: white;
   border-color: var(--azul);
@@ -136,3 +136,40 @@ li.hecha .titulo { text-decoration: line-through; color: var(--gris); }
 }
 #respaldo h2 { font-size: .9rem; color: var(--gris); margin: 0 0 .5rem; font-weight: 600; }
 #respaldo button { flex: 1; }
+
+/* ===== Inicio de sesión ===== */
+header { position: relative; }
+#btn-salir {
+  position: absolute;
+  right: .8rem;
+  top: .8rem;
+  background: rgba(255,255,255,.2);
+  padding: .35rem .7rem;
+  font-size: .85rem;
+}
+
+#form-login { margin-top: 1.5rem; }
+#form-login h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+#login-error { margin: 0; color: var(--alta); font-size: .9rem; }
+
+#estado {
+  background: #fef3c7;
+  color: #92400e;
+  border-radius: 8px;
+  padding: .5rem .7rem;
+  font-size: .85rem;
+  margin: 0 0 .8rem;
+}
+
+.pestanas { margin: 0 0 .8rem; }
+.pestanas + form { margin-top: 0; }
+form + .pestanas { margin-top: 1rem; }
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9rem;
+  color: var(--gris);
+}
+.casilla input { width: 1.1rem; height: 1.1rem; padding: 0; }
