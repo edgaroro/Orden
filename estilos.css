@@ -497,3 +497,4 @@ body.sin-scroll { overflow: hidden; }
   30%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--acento) 45%, transparent); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
+
