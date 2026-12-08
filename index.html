@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <title>Orden</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Orden</h1>
+    <p id="resumen"></p>
+  </header>
+
+  <main>
+    <form id="form-tarea" autocomplete="off">
+      <input type="text" id="titulo" placeholder="Nueva tarea..." required maxlength="120">
+      <div class="fila">
+        <input type="date" id="fecha" aria-label="Fecha límite">
+        <select id="prioridad" aria-label="Prioridad">
+          <option value="baja">Prioridad baja</option>
+          <option value="media" selected>Prioridad media</option>
+          <option value="alta">Prioridad alta</option>
+        </select>
+        <button type="submit" id="btn-guardar">Agregar</button>
+        <button type="button" id="btn-cancelar" class="secundario" hidden>Cancelar</button>
+      </div>
+    </form>
+
+    <nav id="filtros">
+      <button data-filtro="pendientes" class="activo">Pendientes</button>
+      <button data-filtro="todas">Todas</button>
+      <button data-filtro="hechas">Hechas</button>
+    </nav>
+
+    <ul id="lista"></ul>
+    <p id="vacio" hidden>No hay tareas por acá. ¡Agregá la primera!</p>
+
+    <section id="respaldo">
+      <h2>Copia de seguridad</h2>
+      <div class="fila">
+        <button type="button" id="btn-exportar" class="secundario">⬇️ Exportar</button>
+        <button type="button" id="btn-importar" class="secundario">⬆️ Importar</button>
+      </div>
+      <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
