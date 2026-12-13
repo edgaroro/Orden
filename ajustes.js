@@ -2,7 +2,10 @@
 // Ajustes: nombre, tema de colores y modo claro / oscuro
 // =====================================================================
 
-const TEMAS = [
+// Colores lisos: [id, nombre, color]
+// Degradados:    [id, nombre, color de inicio, color de fin, color de acento]
+// (el acento se usa en textos, bordes y casillas; conviene que sea el más vivo de los dos)
+const TEMAS_LISOS = [
   ["azul", "Azul", "#2563eb"],
   ["violeta", "Violeta", "#7c3aed"],
   ["rosa", "Rosa", "#db2777"],
@@ -12,7 +15,36 @@ const TEMAS = [
   ["turquesa", "Turquesa", "#0d9488"],
   ["grafito", "Grafito", "#475569"]
 ];
+const TEMAS_DEGRADADOS = [
+  ["atardecer", "Atardecer", "#f97316", "#db2777", "#ea580c"],
+  ["oceano", "Océano", "#0284c7", "#4f46e5", "#2563eb"],
+  ["aurora", "Aurora", "#059669", "#2563eb", "#0d9488"],
+  ["uva", "Uva", "#7c3aed", "#db2777", "#9333ea"],
+  ["fuego", "Fuego", "#dc2626", "#d97706", "#dc2626"],
+  ["bosque", "Bosque", "#166534", "#65a30d", "#16a34a"],
+  ["lavanda", "Lavanda", "#8b5cf6", "#2563eb", "#7c3aed"],
+  ["menta", "Menta", "#0d9488", "#16a34a", "#0d9488"],
+  ["coral", "Coral", "#e11d48", "#ea580c", "#e11d48"],
+  ["medianoche", "Medianoche", "#1e3a8a", "#7c3aed", "#6d28d9"],
+  ["cereza", "Cereza", "#be123c", "#7e22ce", "#be123c"],
+  ["caribe", "Caribe", "#0891b2", "#0d9488", "#0891b2"]
+];
 const CLAVE_TEMA = "orden.tema";
+
+// Oscurece un color (para el degradado de los temas lisos)
+function oscurecer(hex, cuanto) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v * (1 - cuanto)));
+  return "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+}
+
+// Devuelve { acento, grad1, grad2 } de un tema
+function coloresDe(tema) {
+  const d = TEMAS_DEGRADADOS.find(x => x[0] === tema);
+  if (d) return { acento: d[4], grad1: d[2], grad2: d[3] };
+  const l = TEMAS_LISOS.find(x => x[0] === tema) || TEMAS_LISOS[0];
+  return { acento: l[2], grad1: l[2], grad2: oscurecer(l[2], 0.3) };
+}
 
 let temaActual = { tema: "azul", modo: "auto" };
 try {
@@ -20,33 +52,41 @@ try {
   if (t) temaActual = { tema: t.tema || "azul", modo: t.modo || "auto" };
 } catch (e) { /* sin tema guardado */ }
 
-function colorDe(tema) { return (TEMAS.find(x => x[0] === tema) || TEMAS[0])[2]; }
-
 function aplicarTema(tema, modo) {
   temaActual = { tema, modo };
-  const color = colorDe(tema);
-  document.documentElement.style.setProperty("--acento", color);
+  const c = coloresDe(tema);
+  const raiz = document.documentElement.style;
+  raiz.setProperty("--acento", c.acento);
+  raiz.setProperty("--grad-1", c.grad1);
+  raiz.setProperty("--grad-2", c.grad2);
   document.documentElement.dataset.modo = modo;
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", color);
-  localStorage.setItem(CLAVE_TEMA, JSON.stringify({ tema, modo, color }));
+  // La barra de la ventana no admite degradados: usa el color de inicio
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", c.grad1);
+  localStorage.setItem(CLAVE_TEMA, JSON.stringify({ tema, modo, color: c.acento, grad1: c.grad1, grad2: c.grad2 }));
   marcarTemaUI();
 }
 
 // ====== Selector de colores y de modo ======
 const contTemas = $("temas");
-TEMAS.forEach(([id, nombre, color]) => {
+const contDegradados = $("temas-degradados");
+
+function botonTema(id, nombre, fondo, contenedor) {
   const b = el("button", "tema");
   b.type = "button";
   b.dataset.tema = id;
   b.title = nombre;
-  b.setAttribute("aria-label", "Color " + nombre);
-  b.style.background = color;
+  b.setAttribute("aria-label", "Tema " + nombre);
+  b.style.background = fondo;
   b.addEventListener("click", () => {
     aplicarTema(id, temaActual.modo);
     guardarPerfil({ tema: id });
   });
-  contTemas.append(b);
-});
+  contenedor.append(b);
+}
+
+TEMAS_LISOS.forEach(([id, nombre, color]) => botonTema(id, nombre, color, contTemas));
+TEMAS_DEGRADADOS.forEach(([id, nombre, c1, c2]) =>
+  botonTema(id, nombre, `linear-gradient(135deg, ${c1}, ${c2})`, contDegradados));
 
 const botonesModoTema = document.querySelectorAll("#modos button");
 botonesModoTema.forEach(b => b.addEventListener("click", () => {
@@ -55,8 +95,11 @@ botonesModoTema.forEach(b => b.addEventListener("click", () => {
 }));
 
 function marcarTemaUI() {
-  contTemas.querySelectorAll(".tema").forEach(b => b.classList.toggle("activo", b.dataset.tema === temaActual.tema));
+  document.querySelectorAll(".temas .tema").forEach(b => b.classList.toggle("activo", b.dataset.tema === temaActual.tema));
   botonesModoTema.forEach(b => b.classList.toggle("activo", b.dataset.modo === temaActual.modo));
+  const actual = [...TEMAS_LISOS, ...TEMAS_DEGRADADOS].find(x => x[0] === temaActual.tema);
+  const nombre = $("tema-nombre");
+  if (nombre) nombre.textContent = actual ? actual[1] : "";
 }
 
 // ====== Perfil (se guarda en la nube: el tema te sigue en la PC y en el celu) ======

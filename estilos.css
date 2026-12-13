@@ -1,6 +1,9 @@
 /* ===================== Colores y temas ===================== */
 :root {
   --acento: #2563eb;
+  --grad-1: var(--acento);
+  --grad-2: color-mix(in srgb, var(--acento) 70%, #000);
+  --degradado: linear-gradient(135deg, var(--grad-1), var(--grad-2));
   --fondo: #f3f4f6;
   --tarjeta: #ffffff;
   --texto: #111827;
@@ -49,8 +52,8 @@ body {
 
 /* ===================== Encabezado ===================== */
 header {
-  background: var(--acento);
-  background: linear-gradient(135deg, var(--acento), color-mix(in srgb, var(--acento) 65%, #000));
+  background: var(--grad-1);
+  background: var(--degradado);
   color: white;
   padding: 1.1rem 1rem;
   text-align: center;
@@ -93,7 +96,7 @@ textarea { resize: vertical; min-height: 2.6rem; }
 
 button {
   cursor: pointer;
-  background: var(--acento);
+  background: var(--degradado);
   color: white;
   border: none;
   font-weight: 600;
@@ -110,7 +113,7 @@ button.secundario { background: var(--secundario); }
   font-weight: 500;
 }
 .pestanas button.activo {
-  background: var(--acento);
+  background: var(--degradado);
   color: white;
   border-color: var(--acento);
 }
@@ -294,7 +297,7 @@ button.icono {
   border-radius: 6px;
   margin-top: .25rem;
 }
-.barra-relleno { height: 100%; background: var(--acento); border-radius: 6px; }
+.barra-relleno { height: 100%; background: var(--degradado); border-radius: 6px; }
 .barra-relleno.cerca { background: var(--media); }
 .barra-relleno.excedido { background: var(--alta); }
 .barra-limite {
@@ -310,7 +313,7 @@ button.icono {
 .hist-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .2rem; }
 .hist-valor { font-size: .7rem; color: var(--gris); }
 .hist-barra { width: 70%; background: var(--borde); border-radius: 5px 5px 0 0; }
-.hist-col.actual .hist-barra { background: var(--acento); }
+.hist-col.actual .hist-barra { background: var(--degradado); }
 .hist-mes { font-size: .75rem; color: var(--gris); }
 
 form + ul { margin-top: .8rem; }
@@ -371,7 +374,7 @@ details.panel ul { margin-top: .6rem; }
 .cal-celda .num { font-size: .85rem; }
 .cal-celda.otro-mes { opacity: .4; }
 .cal-celda.hoy .num {
-  background: var(--acento);
+  background: var(--degradado);
   color: #fff;
   border-radius: 999px;
   min-width: 1.4rem;
@@ -406,6 +409,7 @@ a.cal-item.google:hover { text-decoration: underline; }
 
 /* ===================== Ajustes ===================== */
 .temas { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .9rem; }
+#tema-nombre { color: var(--texto); }
 .tema {
   width: 2.5rem;
   height: 2.5rem;

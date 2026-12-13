@@ -13,10 +13,11 @@
     try {
       var t = JSON.parse(localStorage.getItem("orden.tema"));
       if (t) {
-        if (t.color) {
-          document.documentElement.style.setProperty("--acento", t.color);
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", t.color);
-        }
+        var raiz = document.documentElement.style;
+        if (t.color) raiz.setProperty("--acento", t.color);
+        if (t.grad1) raiz.setProperty("--grad-1", t.grad1);
+        if (t.grad2) raiz.setProperty("--grad-2", t.grad2);
+        if (t.grad1 || t.color) document.querySelector('meta[name="theme-color"]').setAttribute("content", t.grad1 || t.color);
         if (t.modo) document.documentElement.dataset.modo = t.modo;
       }
     } catch (e) {}
@@ -175,8 +176,11 @@
 
         <div class="tarjeta">
           <h3>🎨 Apariencia</h3>
-          <p class="nota">Color principal</p>
+          <p class="nota">Tema actual: <strong id="tema-nombre"></strong></p>
+          <p class="nota">Colores lisos</p>
           <div id="temas" class="temas"></div>
+          <p class="nota">Degradados</p>
+          <div id="temas-degradados" class="temas"></div>
           <p class="nota">Modo</p>
           <nav class="pestanas" id="modos">
             <button data-modo="auto">🌓 Auto</button>
